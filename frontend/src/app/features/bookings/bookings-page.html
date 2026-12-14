@@ -1,0 +1,57 @@
+<h1>Bookings</h1>
+
+<div class="layout">
+  <app-booking-form [services]="services()" (created)="load()" />
+
+  <section class="card">
+    <h2>Registered bookings</h2>
+
+    @if (loadError()) {
+      <p class="alert error" role="alert">{{ loadError() }}</p>
+      <button type="button" (click)="load()">Try again</button>
+    } @else if (loading() && bookings().length === 0) {
+      <p class="muted">Loading bookings…</p>
+    } @else {
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Client</th>
+              <th>Service</th>
+              <th>When</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (booking of bookings(); track booking.id) {
+              <tr>
+                <td>
+                  <strong>{{ booking.client_name }}</strong>
+                  <div class="muted">{{ booking.client_email }}</div>
+                </td>
+                <td>
+                  {{ booking.service_name }}
+                  <div class="muted">
+                    S/ {{ booking.service_price | number: '1.2-2' }} ·
+                    {{ booking.service_duration }} min
+                  </div>
+                </td>
+                <td class="nowrap">
+                  {{ booking.booking_date | date: 'mediumDate' }}
+                  <div class="muted">{{ booking.booking_time }}</div>
+                </td>
+                <td>
+                  <span class="badge">{{ booking.status }}</span>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="4" class="muted">No bookings yet.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</div>

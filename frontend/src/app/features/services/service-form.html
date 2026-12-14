@@ -1,0 +1,44 @@
+<form class="card" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <h2>New service</h2>
+
+  <label>
+    Name
+    <input type="text" formControlName="name" maxlength="100" />
+  </label>
+  @if (errorFor('name', 'Name'); as message) {
+    <p class="field-error">{{ message }}</p>
+  }
+
+  <label>
+    Description
+    <textarea formControlName="description" rows="3" maxlength="1000"></textarea>
+  </label>
+  @if (errorFor('description', 'Description'); as message) {
+    <p class="field-error">{{ message }}</p>
+  }
+
+  <label>
+    Price (S/)
+    <input type="number" formControlName="price" min="0" step="0.01" />
+  </label>
+  @if (errorFor('price', 'Price'); as message) {
+    <p class="field-error">{{ message }}</p>
+  }
+
+  <label>
+    Duration (minutes)
+    <input type="number" formControlName="duration" min="1" step="1" />
+  </label>
+  @if (errorFor('duration', 'Duration'); as message) {
+    <p class="field-error">{{ message }}</p>
+  }
+
+  @if (error(); as apiError) {
+    <p class="alert error" role="alert">{{ apiError.message }}</p>
+  }
+  @if (success()) {
+    <p class="alert success" role="status">{{ success() }}</p>
+  }
+
+  <button type="submit" [disabled]="saving()">{{ saving() ? 'Saving…' : 'Add service' }}</button>
+</form>

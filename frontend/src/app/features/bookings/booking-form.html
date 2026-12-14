@@ -1,0 +1,60 @@
+<form class="card" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <h2>New booking</h2>
+
+  <label>
+    Client name
+    <input type="text" formControlName="client_name" maxlength="100" />
+  </label>
+  @if (errorFor('client_name', 'Client name'); as message) {
+    <p class="field-error">{{ message }}</p>
+  }
+
+  <label>
+    Email
+    <input type="email" formControlName="client_email" maxlength="150" />
+  </label>
+  @if (errorFor('client_email', 'Email'); as message) {
+    <p class="field-error">{{ message }}</p>
+  }
+
+  <label>
+    Service
+    <select formControlName="service_id">
+      <option [ngValue]="null" disabled>Choose a service</option>
+      @for (service of services(); track service.id) {
+        <option [ngValue]="service.id">{{ service.name }} ({{ service.duration }} min)</option>
+      }
+    </select>
+  </label>
+  @if (services().length === 0) {
+    <p class="muted">No services available. <a routerLink="/services">Add one first</a>.</p>
+  }
+  @if (errorFor('service_id', 'Service'); as message) {
+    <p class="field-error">{{ message }}</p>
+  }
+
+  <label>
+    Date
+    <input type="date" formControlName="booking_date" [min]="minDate" />
+  </label>
+  @if (errorFor('booking_date', 'Date'); as message) {
+    <p class="field-error">{{ message }}</p>
+  }
+
+  <label>
+    Time
+    <input type="time" formControlName="booking_time" />
+  </label>
+  @if (errorFor('booking_time', 'Time'); as message) {
+    <p class="field-error">{{ message }}</p>
+  }
+
+  @if (error(); as apiError) {
+    <p class="alert error" role="alert">{{ apiError.message }}</p>
+  }
+  @if (success()) {
+    <p class="alert success" role="status">{{ success() }}</p>
+  }
+
+  <button type="submit" [disabled]="saving()">{{ saving() ? 'Saving…' : 'Create booking' }}</button>
+</form>
