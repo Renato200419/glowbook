@@ -1,0 +1,54 @@
+# Starts the whole app: docker compose up --build  ->  http://localhost:8080
+name: glowbook
+
+services:
+  db:
+    image: mysql:8.4
+    # Same collation as database/schema.sql.
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    environment:
+      MYSQL_DATABASE: glowbook
+      MYSQL_USER: glowbook
+      MYSQL_PASSWORD: ${DB_PASSWORD:-glowbook}
+      MYSQL_RANDOM_ROOT_PASSWORD: 'yes'
+    volumes:
+      - db-data:/var/lib/mysql
+      # These scripts only run the first time, when the volume is empty.
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/1-schema.sql:ro
+      - ./database/seed.sql:/docker-entrypoint-initdb.d/2-seed.sql:ro
+    healthcheck:
+      # Uses TCP because MySQL only accepts it once the scripts above have finished.
+      test: ['CMD-SHELL', 'MYSQL_PWD="$$MYSQL_PASSWORD" mysql -h 127.0.0.1 -u "$$MYSQL_USER" -e "SELECT 1" "$$MYSQL_DATABASE"']
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+    restart: unless-stopped
+
+  backend:
+    build: ./backend
+    init: true
+    environment:
+      PORT: 3000
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_USER: glowbook
+      DB_PASSWORD: ${DB_PASSWORD:-glowbook}
+      DB_NAME: glowbook
+      # "Date cannot be in the past" is checked against the server's local date.
+      TZ: ${APP_TZ:-America/Lima}
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    ports:
+      - '${APP_PORT:-8080}:80'
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  db-data:

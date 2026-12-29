@@ -37,7 +37,31 @@ glowbook/
     └── seed.sql           Optional sample data
 ```
 
-## Setup
+## Run with Docker
+
+With Docker running, from the project root:
+
+```
+docker compose up --build
+```
+
+Open http://localhost:8080. The first start creates the database and loads the
+sample services; data is kept in a Docker volume between restarts.
+
+| Command                  | Effect                                      |
+| ------------------------ | ------------------------------------------- |
+| `docker compose down`    | Stop the app and keep the data              |
+| `docker compose down -v` | Stop the app and **delete all its data**    |
+
+Optional variables, set in a `.env` file in the project root:
+
+| Variable      | Default        | Description                                             |
+| ------------- | -------------- | ------------------------------------------------------- |
+| `APP_PORT`    | `8080`         | Port of the app on your machine                         |
+| `DB_PASSWORD` | `glowbook`     | Database password; set it before the first start        |
+| `APP_TZ`      | `America/Lima` | Timezone used to reject bookings in the past            |
+
+## Setup without Docker
 
 ### 1. Database
 
@@ -93,7 +117,7 @@ npm start
 ```
 
 Open http://localhost:4200. If you change the API port, update
-`frontend/src/app/core/api.config.ts`.
+`frontend/proxy.conf.json`.
 
 ## API
 
